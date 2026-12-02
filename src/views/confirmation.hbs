@@ -1,0 +1,48 @@
+<section class="card card--narrow success-card">
+  <div class="success-icon" aria-hidden="true">✓</div>
+  <h1>Turno confirmado</h1>
+  <p class="muted">Guardá este código para identificar tu reserva.</p>
+
+  <div class="code-box">{{appointment.code}}</div>
+
+  <dl class="details">
+    <div>
+      <dt>Paciente</dt>
+      <dd>{{appointment.patientName}}</dd>
+    </div>
+    <div>
+      <dt>Email</dt>
+      <dd>{{appointment.patientEmail}}</dd>
+    </div>
+    <div>
+      <dt>Fecha</dt>
+      <dd>{{formatLongDate appointment.slot.fecha}}</dd>
+    </div>
+    <div>
+      <dt>Hora</dt>
+      <dd>{{appointment.slot.hora}} hs</dd>
+    </div>
+    <div>
+      <dt>Estado</dt>
+      <dd>
+        <span class="badge badge--{{statusClass appointment.status}}">
+          {{statusLabel appointment.status}}
+        </span>
+      </dd>
+    </div>
+    <div>
+      <dt>Total</dt>
+      <dd>
+        {{formatMoney appointment.total}}
+        {{#if appointment.discountAmount}}
+          <small class="muted">(descuento {{appointment.discountPercent}}%)</small>
+        {{/if}}
+      </dd>
+    </div>
+  </dl>
+
+  <div class="actions">
+    <a class="btn btn--primary" href="/mis-turnos">Ver mis turnos</a>
+    <a class="btn btn--ghost" href="/horarios">Reservar otro turno</a>
+  </div>
+</section>

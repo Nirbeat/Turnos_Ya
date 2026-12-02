@@ -1,0 +1,18 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/">Turnos<span>Ya</span></a>
+    <nav class="nav" aria-label="Navegación principal">
+      {{#if user}}
+      <a class="{{#if (eq currentPath '/horarios')}}is-active{{/if}}" href="/horarios">Horarios</a>
+      <a class="{{#if (eq currentPath '/mis-turnos')}}is-active{{/if}}" href="/mis-turnos">Mis turnos</a>
+      <span class="nav-user">Hola, {{user.firstName}}</span>
+      <form action="/logout" method="POST" class="inline-form">
+        <button type="submit" class="link-button">Cerrar sesión</button>
+      </form>
+      {{else}}
+      <a class="{{#if (eq currentPath '/login')}}is-active{{/if}}" href="/login">Ingresar</a>
+      <a class="btn btn--small btn--primary" href="/registro">Crear cuenta</a>
+      {{/if}}
+    </nav>
+  </div>
+</header>

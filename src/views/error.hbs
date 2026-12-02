@@ -1,0 +1,14 @@
+<section class="card card--narrow error-page">
+  <p class="error-code">{{status}}</p>
+  <h1>{{title}}</h1>
+  <p class="muted">{{message}}</p>
+
+  <div class="actions">
+    <a class="btn btn--primary" href="/">Volver al inicio</a>
+    {{#if user}}
+      <a class="btn btn--ghost" href="/mis-turnos">Ir a mis turnos</a>
+    {{else}}
+      <a class="btn btn--ghost" href="/login">Ingresar</a>
+    {{/if}}
+  </div>
+</section>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TurnosYa - reservá y cancelá turnos de la clínica.">
+  <title>{{#if title}}{{title}} · {{/if}}{{appName}}</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  {{> nav}}
+  <main id="main" class="site-main container">
+    {{> flash}}
+    {{{body}}}
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>{{appName}} · Gestión de turnos</p>
+      <p>© {{currentYear}} · Proyecto QA Manual</p>
+    </div>
+  </footer>
+  <script src="/js/app.js"></script>
+</body>
+</html>

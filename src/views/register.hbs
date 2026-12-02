@@ -1,0 +1,133 @@
+<section class="card card--narrow">
+  <div class="page-head page-head--compact">
+    <div>
+      <h1>Crear cuenta</h1>
+      <p class="muted">Completá tus datos para reservar turnos en TurnosYa.</p>
+    </div>
+  </div>
+
+  <form method="POST" action="/registro" class="form" novalidate>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="firstName">Nombre</label>
+        <input
+          id="firstName"
+          name="firstName"
+          type="text"
+          value="{{values.firstName}}"
+          autocomplete="given-name"
+          required
+        >
+        {{#if errors.firstName}}<p class="field-error">{{errors.firstName}}</p>{{/if}}
+      </div>
+
+      <div class="form-group">
+        <label for="lastName">Apellido</label>
+        <input
+          id="lastName"
+          name="lastName"
+          type="text"
+          value="{{values.lastName}}"
+          autocomplete="family-name"
+          required
+        >
+        {{#if errors.lastName}}<p class="field-error">{{errors.lastName}}</p>{{/if}}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        value="{{values.email}}"
+        autocomplete="email"
+        placeholder="nombre@ejemplo.com"
+        required
+      >
+      {{#if errors.email}}<p class="field-error">{{errors.email}}</p>{{/if}}
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          minlength="8"
+          required
+        >
+        <p class="hint">Mínimo 8 caracteres, una mayúscula y un número.</p>
+        {{#if errors.password}}<p class="field-error">{{errors.password}}</p>{{/if}}
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Repetir contraseña</label>
+        <input
+          id="confirmPassword"
+          name="confirmPassword"
+          type="password"
+          autocomplete="new-password"
+          required
+        >
+        {{#if errors.confirmPassword}}<p class="field-error">{{errors.confirmPassword}}</p>{{/if}}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="dni">DNI</label>
+        <input
+          id="dni"
+          name="dni"
+          type="text"
+          value="{{values.dni}}"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="30111222"
+          required
+        >
+        {{#if errors.dni}}<p class="field-error">{{errors.dni}}</p>{{/if}}
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Teléfono</label>
+        <input
+          id="phone"
+          name="phone"
+          type="tel"
+          value="{{values.phone}}"
+          autocomplete="tel"
+          placeholder="1155551234"
+          required
+        >
+        {{#if errors.phone}}<p class="field-error">{{errors.phone}}</p>{{/if}}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="age">Edad</label>
+      <input
+        id="age"
+        name="age"
+        type="number"
+        value="{{values.age}}"
+        inputmode="numeric"
+        step="1"
+        min="0"
+        required
+      >
+      <p class="hint">Desde los 65 años se aplica el descuento para jubilados.</p>
+      {{#if errors.age}}<p class="field-error">{{errors.age}}</p>{{/if}}
+    </div>
+
+    <button class="btn btn--primary btn--block" type="submit">Registrar</button>
+  </form>
+
+  <p class="muted center-text">
+    ¿Ya tenés cuenta? <a href="/login">Ingresá</a>
+  </p>
+</section>

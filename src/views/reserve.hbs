@@ -1,0 +1,76 @@
+<section class="card card--narrow">
+  <a class="back-link" href="/horarios?fecha={{slot.fecha}}">← Volver a horarios</a>
+
+  <div class="page-head page-head--compact">
+    <div>
+      <h1>Confirmar reserva</h1>
+      <p class="muted">Revisá los datos antes de confirmar tu turno.</p>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div>
+      <span>Fecha</span>
+      <strong>{{formatLongDate slot.fecha}}</strong>
+    </div>
+    <div>
+      <span>Hora</span>
+      <strong>{{slot.hora}} hs</strong>
+    </div>
+  </div>
+
+  <form method="POST" action="/turnos/reservar" class="form" novalidate>
+    <input type="hidden" name="slotId" value="{{slot.id}}">
+
+    <div class="form-group">
+      <label for="patientName">Nombre y apellido</label>
+      <input
+        id="patientName"
+        name="patientName"
+        type="text"
+        value="{{values.patientName}}"
+        autocomplete="name"
+        required
+      >
+      {{#if errors.patientName}}<p class="field-error">{{errors.patientName}}</p>{{/if}}
+    </div>
+
+    <div class="form-group">
+      <label for="patientEmail">Email de contacto</label>
+      <input
+        id="patientEmail"
+        name="patientEmail"
+        type="email"
+        value="{{values.patientEmail}}"
+        autocomplete="email"
+        required
+      >
+      {{#if errors.patientEmail}}<p class="field-error">{{errors.patientEmail}}</p>{{/if}}
+    </div>
+
+    <div class="form-group">
+      <label for="age">Edad registrada</label>
+      <input id="age" type="text" value="{{user.age}} años" disabled>
+      <p class="hint">La edad se toma de tu cuenta y se usa para calcular el descuento.</p>
+    </div>
+
+    <div class="pricing-box">
+      <div class="pricing-box__row">
+        <span>Importe base</span>
+        <strong>{{formatMoney pricing.basePrice}}</strong>
+      </div>
+      {{#if pricing.discountAmount}}
+        <div class="pricing-box__row pricing-box__row--discount">
+          <span>Descuento jubilados ({{pricing.discountPercent}}%)</span>
+          <strong>- {{formatMoney pricing.discountAmount}}</strong>
+        </div>
+      {{/if}}
+      <div class="pricing-box__row pricing-box__row--total">
+        <span>Total a pagar</span>
+        <strong>{{formatMoney pricing.total}}</strong>
+      </div>
+    </div>
+
+    <button class="btn btn--primary btn--block" type="submit">Confirmar turno</button>
+  </form>
+</section>

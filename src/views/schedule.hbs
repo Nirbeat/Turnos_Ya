@@ -1,0 +1,63 @@
+<section class="page-head">
+  <div>
+    <h1>Horarios disponibles</h1>
+    <p class="muted">Elegí un día y reservá el turno que prefieras.</p>
+  </div>
+  <div class="price-tag">
+    <span>Valor del turno</span>
+    <strong>{{formatMoney price}}</strong>
+  </div>
+</section>
+
+<div class="date-nav card">
+  {{#if canGoPrev}}
+    <a class="btn btn--ghost" href="/horarios?fecha={{prevDate}}">← Día anterior</a>
+  {{else}}
+    <span class="btn btn--ghost is-disabled" aria-disabled="true">← Día anterior</span>
+  {{/if}}
+
+  <form method="GET" action="/horarios" class="date-form">
+    <label for="fecha">Fecha</label>
+    <input id="fecha" name="fecha" type="date" value="{{date}}" min="{{today}}">
+    <button class="btn btn--primary" type="submit">Ver horarios</button>
+  </form>
+
+  <a class="btn btn--ghost" href="/horarios?fecha={{nextDate}}">Día siguiente →</a>
+</div>
+
+<h2 class="date-title">{{formatLongDate date}}</h2>
+
+<div class="legend">
+  <span><i class="legend__dot legend__dot--free"></i> Libre</span>
+  <span><i class="legend__dot legend__dot--occupied"></i> Ocupado</span>
+</div>
+
+{{#if slots.length}}
+  <div class="slot-grid">
+    {{#each slots}}
+      {{#if this.isPast}}
+        <div class="slot slot--past">
+          <span class="slot__time">{{this.hora}}</span>
+          <span class="slot__state">No disponible</span>
+        </div>
+      {{else}}
+        {{#if this.isFree}}
+          <a class="slot slot--free" href="/turnos/reservar/{{this.id}}">
+            <span class="slot__time">{{this.hora}}</span>
+            <span class="slot__state">Libre</span>
+          </a>
+        {{else}}
+          <div class="slot slot--occupied">
+            <span class="slot__time">{{this.hora}}</span>
+            <span class="slot__state">Ocupado</span>
+          </div>
+        {{/if}}
+      {{/if}}
+    {{/each}}
+  </div>
+{{else}}
+  <div class="empty-state">
+    <h2>No hay horarios para este día</h2>
+    <p>Probá con otra fecha.</p>
+  </div>
+{{/if}}

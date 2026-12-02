@@ -1,0 +1,428 @@
+openapi: 3.0.3
+info:
+  title: TurnosYa
+  version: 1.0.0
+  description: |
+    Documentación HTTP de TurnosYa, una aplicación web para reservar y
+    cancelar turnos de una clínica.
+
+    Las rutas están pensadas para el flujo con vistas Handlebars: la mayoría
+    responde HTML o redirecciones. La autenticación se realiza con un JWT
+    guardado en la cookie HttpOnly `token`.
+
+    Cuenta de prueba: `paciente@turnosya.com` / `Clave123`.
+servers:
+  - url: http://localhost:3000
+    description: Entorno local
+tags:
+  - name: Autenticación
+    description: Registro, login y cierre de sesión.
+  - name: Horarios
+    description: Consulta de horarios disponibles por día.
+  - name: Turnos
+    description: Reserva, confirmación, listado y cancelación.
+  - name: Sistema
+    description: Redirecciones y estado general.
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: token
+      description: |
+        JWT firmado por el servidor y almacenado en una cookie HttpOnly.
+        El navegador la envía automáticamente en cada request.
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - email
+        - password
+        - confirmPassword
+        - dni
+        - phone
+        - age
+      properties:
+        firstName:
+          type: string
+          minLength: 2
+          maxLength: 60
+          example: Ana
+        lastName:
+          type: string
+          minLength: 2
+          maxLength: 60
+          example: Pérez
+        email:
+          type: string
+          format: email
+          example: ana.perez@example.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: Clave123
+        confirmPassword:
+          type: string
+          format: password
+          example: Clave123
+        dni:
+          type: string
+          pattern: '^\d{7,8}$'
+          example: '31456789'
+        phone:
+          type: string
+          example: '1155551234'
+        age:
+          type: integer
+          minimum: 0
+          example: 34
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: paciente@turnosya.com
+        password:
+          type: string
+          format: password
+          example: Clave123
+        next:
+          type: string
+          description: Ruta interna a la que volver después del login.
+          example: /mis-turnos
+
+    AppointmentRequest:
+      type: object
+      required:
+        - slotId
+        - patientName
+        - patientEmail
+      properties:
+        slotId:
+          type: string
+          description: ID de MongoDB del horario.
+          example: 674f1a2b3c4d5e6f78901234
+        patientName:
+          type: string
+          minLength: 2
+          maxLength: 60
+          example: Ana Pérez
+        patientEmail:
+          type: string
+          format: email
+          example: ana.perez@example.com
+
+    HtmlPage:
+      type: string
+      description: Documento HTML renderizado con Handlebars.
+
+paths:
+  /:
+    get:
+      tags:
+        - Sistema
+      summary: Redirige al inicio según la sesión
+      responses:
+        '302':
+          description: Redirige a /horarios si hay sesión o a /login si no.
+          headers:
+            Location:
+              schema:
+                type: string
+
+  /registro:
+    get:
+      tags:
+        - Autenticación
+      summary: Muestra el formulario de registro
+      responses:
+        '200':
+          description: Formulario HTML
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+        '302':
+          description: Si ya hay sesión, redirige a /horarios.
+    post:
+      tags:
+        - Autenticación
+      summary: Registra una persona nueva
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '302':
+          description: Registro exitoso. Redirige a /login.
+          headers:
+            Location:
+              schema:
+                type: string
+                example: /login
+        '400':
+          description: Errores de validación. Vuelve a mostrar el formulario.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+        '409':
+          description: Email o DNI ya registrado.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+
+  /login:
+    get:
+      tags:
+        - Autenticación
+      summary: Muestra el formulario de login
+      parameters:
+        - name: next
+          in: query
+          required: false
+          description: Ruta interna a la que volver después del login.
+          schema:
+            type: string
+          example: /mis-turnos
+      responses:
+        '200':
+          description: Formulario HTML
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+        '302':
+          description: Si ya hay sesión, redirige a /horarios.
+    post:
+      tags:
+        - Autenticación
+      summary: Inicia sesión y emite el JWT
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '302':
+          description: Login exitoso. Set-Cookie con el JWT y redirección.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                example: token=eyJhbGciOi...; HttpOnly; SameSite=Lax; Path=/
+            Location:
+              schema:
+                type: string
+                example: /horarios
+        '400':
+          description: Datos incompletos o email inválido.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+        '401':
+          description: Email o contraseña incorrectos.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+
+  /logout:
+    post:
+      tags:
+        - Autenticación
+      summary: Cierra la sesión eliminando la cookie
+      responses:
+        '302':
+          description: Redirige a /login y borra la cookie.
+          headers:
+            Location:
+              schema:
+                type: string
+                example: /login
+
+  /horarios:
+    get:
+      tags:
+        - Horarios
+      summary: Lista los horarios de un día
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: fecha
+          in: query
+          required: false
+          description: Fecha en formato YYYY-MM-DD. Por defecto, hoy.
+          schema:
+            type: string
+            format: date
+          example: '2026-12-03'
+      responses:
+        '200':
+          description: Grilla de horarios libres, ocupados y pasados.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+        '302':
+          description: Sin sesión redirige a /login. Fecha inválida redirige a /horarios.
+        '401':
+          description: Sesión ausente o token inválido.
+
+  /turnos/reservar/{slotId}:
+    get:
+      tags:
+        - Turnos
+      summary: Muestra el formulario de reserva de un horario
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: slotId
+          in: path
+          required: true
+          description: ID de MongoDB del horario libre.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Formulario de reserva con datos precargados.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+        '302':
+          description: Horario ocupado, inexistente o vencido. Redirige a /horarios.
+        '401':
+          description: Sesión ausente o token inválido.
+
+  /turnos/reservar:
+    post:
+      tags:
+        - Turnos
+      summary: Reserva un horario
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AppointmentRequest'
+      responses:
+        '302':
+          description: Reserva exitosa. Redirige a la confirmación con el código.
+          headers:
+            Location:
+              schema:
+                type: string
+                example: /turnos/confirmacion/TY-AB12CD
+        '400':
+          description: Datos inválidos o horario vencido.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+        '401':
+          description: Sesión ausente o token inválido.
+        '409':
+          description: El horario ya está ocupado.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+
+  /turnos/confirmacion/{codigo}:
+    get:
+      tags:
+        - Turnos
+      summary: Muestra la confirmación de un turno
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          description: Código de confirmación del turno.
+          schema:
+            type: string
+          example: TY-AB12CD
+      responses:
+        '200':
+          description: Datos del turno y código de confirmación.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+        '401':
+          description: Sesión ausente o token inválido.
+        '404':
+          description: No existe un turno con ese código.
+
+  /mis-turnos:
+    get:
+      tags:
+        - Turnos
+      summary: Lista los turnos de la persona logueada
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Listado de turnos confirmados y cancelados.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+        '401':
+          description: Sesión ausente o token inválido.
+
+  /mis-turnos/{id}/cancelar:
+    post:
+      tags:
+        - Turnos
+      summary: Cancela un turno
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de MongoDB del turno.
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Cancela el turno y redirige a /mis-turnos.
+          headers:
+            Location:
+              schema:
+                type: string
+                example: /mis-turnos
+        '400':
+          description: El turno está dentro de la ventana de cancelación.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/HtmlPage'
+        '401':
+          description: Sesión ausente o token inválido.
+        '403':
+          description: El turno pertenece a otra persona.
+        '404':
+          description: No existe el turno.
+        '409':
+          description: El turno ya está cancelado.

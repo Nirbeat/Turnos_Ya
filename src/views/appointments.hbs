@@ -1,0 +1,64 @@
+<section class="page-head">
+  <div>
+    <h1>Mis turnos</h1>
+    <p class="muted">Consultá tus reservas y cancelá las que no puedas usar.</p>
+  </div>
+  <a class="btn btn--primary" href="/horarios">Reservar turno</a>
+</section>
+
+{{#if appointments.length}}
+  <div class="appointment-list">
+    {{#each appointments}}
+      <article class="card appointment-card">
+        {{#if this.slot}}
+          <div class="appointment-card__main">
+            <div class="appointment-card__date">
+              <strong>{{formatLongDate this.slot.fecha}}</strong>
+              <span>{{this.slot.hora}} hs</span>
+            </div>
+
+            <div class="appointment-card__info">
+              <span class="badge badge--{{statusClass this.status}}">
+                {{statusLabel this.status}}
+              </span>
+              <p>Código: <strong>{{this.code}}</strong></p>
+              <p>{{this.patientName}} · {{this.patientEmail}}</p>
+              <p>
+                Total: {{formatMoney this.total}}
+                {{#if this.discountAmount}}
+                  <small class="muted">(descuento {{this.discountPercent}}%)</small>
+                {{/if}}
+              </p>
+            </div>
+          </div>
+
+          <div class="appointment-card__actions">
+            {{#if this.canCancel}}
+              <form
+                method="POST"
+                action="/mis-turnos/{{this.id}}/cancelar"
+                data-confirm="¿Confirmás que querés cancelar este turno?"
+              >
+                <button class="btn btn--danger" type="submit">Cancelar turno</button>
+              </form>
+            {{else}}
+              {{#if (eq this.status 'confirmed')}}
+                <p class="hint">
+                  Ya no se puede cancelar: el límite es {{@root.cancellationHours}} horas antes.
+                </p>
+              {{/if}}
+            {{/if}}
+          </div>
+        {{else}}
+          <p class="muted">No pudimos cargar los datos del horario de este turno.</p>
+        {{/if}}
+      </article>
+    {{/each}}
+  </div>
+{{else}}
+  <div class="empty-state">
+    <h2>Todavía no tenés turnos</h2>
+    <p>Cuando reserves uno, va a aparecer acá.</p>
+    <a class="btn btn--primary" href="/horarios">Buscar horarios</a>
+  </div>
+{{/if}}
