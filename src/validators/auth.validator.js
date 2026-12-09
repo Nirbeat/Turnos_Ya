@@ -1,5 +1,5 @@
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DNI_REGEX = /^\d{7,8}$/;
+export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const DNI_REGEX = /^\d{7,8}$/;
 
 function validateRegister(dto) {
   const errors = {};
@@ -28,13 +28,11 @@ function validateRegister(dto) {
     errors.password = 'La contraseña debe tener al menos 8 caracteres';
   } else if (!/[A-Z]/.test(dto.password)) {
     errors.password = 'La contraseña debe tener al menos una mayúscula';
-  } else if (!/\d/.test(dto.password)) {
-    errors.password = 'La contraseña debe tener al menos un número';
   }
 
   if (!dto.confirmPassword) {
     errors.confirmPassword = 'Repetí la contraseña';
-  } else if (dto.password !== dto.confirmPassword) {
+  } else if (dto.confirmPassword !== dto.password) {
     errors.confirmPassword = 'Las contraseñas no coinciden';
   }
 
@@ -46,8 +44,6 @@ function validateRegister(dto) {
 
   if (!dto.phone) {
     errors.phone = 'El teléfono es obligatorio';
-  } else if (!/^\d{7,8}$/.test(dto.phone)) {
-    errors.phone = 'El teléfono debe tener entre 7 y 8 dígitos';
   }
 
   if (dto.age === '') {
@@ -57,8 +53,8 @@ function validateRegister(dto) {
 
     if (!Number.isInteger(age)) {
       errors.age = 'La edad debe ser un número entero';
-    } else if (age < 0 || age > 120) {
-      errors.age = 'La edad debe estar entre 0 y 120';
+    } else if (age < 0) {
+      errors.age = 'La edad debe ser mayor o igual a 0';
     }
   }
 
@@ -69,7 +65,7 @@ function validateLogin(dto) {
   const errors = {};
 
   if (!dto.email) {
-    errors.email = 'El email es obligatorio';
+    errors.email = 'Ingresá tu email';
   } else if (!EMAIL_REGEX.test(dto.email)) {
     errors.email = 'Email inválido';
   }
@@ -83,6 +79,5 @@ function validateLogin(dto) {
 
 export {
   validateRegister,
-  validateLogin,
-  EMAIL_REGEX
+  validateLogin
 };

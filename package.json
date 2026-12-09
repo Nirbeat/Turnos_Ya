@@ -1,6 +1,6 @@
 {
   "name": "turnosya",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "TurnosYa - reserva y cancelacion de turnos para una clinica",
   "main": "src/server.js",
   "type": "module",

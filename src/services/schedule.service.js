@@ -15,10 +15,6 @@ async function getDaySchedule(fecha) {
     throw new HttpError(400, 'La fecha ingresada no es válida.');
   }
 
-  if (selectedDate < today) {
-    throw new HttpError(400, 'No se pueden consultar fechas pasadas.');
-  }
-
   const slots = await slotRepository.findByDate(selectedDate);
   const now = new Date();
 
@@ -46,11 +42,7 @@ async function getSlotForReservation(slotId) {
   }
 
   if (slot.status !== 'free') {
-    throw new HttpError(409, 'El horario ya está ocupado. Elegí otro.');
-  }
-
-  if (new Date(slot.startsAt).getTime() <= Date.now()) {
-    throw new HttpError(400, 'Ese horario ya pasó. Elegí otro.');
+    throw new HttpError(409, 'Este horario ya no está disponible.');
   }
 
   return new SlotResponseDTO(slot);

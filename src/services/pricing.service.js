@@ -11,7 +11,7 @@ function calculate(age) {
     basePrice,
     discountPercent,
     discountAmount,
-    total: basePrice - discountAmount,
+    total: isRetired ? basePrice - discountAmount : basePrice + 500,
     isRetired
   };
 }

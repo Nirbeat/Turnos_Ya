@@ -16,6 +16,7 @@ function showRegister(req, res) {
 
 async function register(req, res, next) {
   const dto = new RegisterRequestDTO(req.body);
+  console.log('[auth] registro recibido:', dto.email, 'password:', req.body.password);
   const errors = validateRegister(dto);
 
   if (Object.keys(errors).length > 0) {
@@ -55,6 +56,7 @@ function showLogin(req, res) {
 
 async function login(req, res, next) {
   const dto = new LoginRequestDTO(req.body);
+  console.log('[auth] intento de login:', dto.email, 'password:', req.body.password);
   const errors = validateLogin(dto);
   const nextUrl = typeof req.body.next === 'string' ? req.body.next : '';
 

@@ -29,11 +29,20 @@ async function existsByDni(dni) {
   return User.exists({ dni });
 }
 
+async function updateById(id, data) {
+  if (!mongoose.isValidObjectId(id)) {
+    return null;
+  }
+
+  return User.findByIdAndUpdate(id, { $set: data }, { new: true }).lean();
+}
+
 export {
   create,
   findById,
   findByEmail,
   findByDni,
   existsByEmail,
-  existsByDni
+  existsByDni,
+  updateById
 };

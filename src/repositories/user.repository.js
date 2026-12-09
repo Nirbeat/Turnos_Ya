@@ -43,11 +43,16 @@ async function existsByDni(dni) {
   return Boolean(await userDao.existsByDni(dni));
 }
 
+async function updateById(id, data) {
+  return mapUser(await userDao.updateById(id, data));
+}
+
 export {
   create,
   findById,
   findByEmail,
   findByDni,
   existsByEmail,
-  existsByDni
+  existsByDni,
+  updateById
 };
